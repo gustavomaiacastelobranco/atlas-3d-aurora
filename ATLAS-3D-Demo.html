@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ATLAS 3D · Estúdio Aurora</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1014;--panel:#111a20;--line:#25323a;--fg:#e9f4f3;--dim:#a1b5b9;--mint:#89f4c1;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 63% 0,#182329 0,var(--bg) 70%);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:clamp(16px,3vw,40px)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:4px 0 22px}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,6vw,66px);letter-spacing:-.08em;line-height:1}.eyebrow,.badge,.muted,.controls,.state{font:12px/1.5 var(--mono)}
+.eyebrow,.badge{color:var(--mint);letter-spacing:.09em;text-transform:uppercase}.eyebrow{margin-bottom:8px}.badge{border:1px solid #396650;white-space:nowrap;background:#172b23;border-radius:999px;padding:6px 12px}
+.dek{margin-top:11px;color:var(--dim)}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(270px,1fr);gap:14px}
+article,aside,.timeline{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+.caption,.panel-head{padding:14px 16px;border-bottom:1px solid var(--line)}
+.caption{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2{font-size:18px;line-height:1.2}.muted{color:var(--dim)}
+.world{position:relative;background:radial-gradient(ellipse at 50% 40%,#202e34 0,#0a1014 90%)}
+canvas{display:block;width:100%;height:clamp(340px,42vw,550px);touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
+.reticle{position:absolute;pointer-events:none;top:17px;left:17px;color:#a6c4bf;font:11px var(--mono)}
+.controls{padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line)}.controls span{margin-right:auto}
+button{color:var(--fg);font:inherit;border:1px solid #3b5055;background:#162228;border-radius:8px;cursor:pointer;padding:7px 10px}
+button:focus-visible,canvas:focus-visible{outline:2px solid #ffd684;outline-offset:-2px}button:hover:not(:disabled){border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}
+.primary{color:#081a13;background:var(--mint);border-color:var(--mint);font-weight:700}
+.station-list{padding:10px;display:grid;gap:6px}.station{display:grid;grid-template-columns:17px 1fr auto;align-items:center;text-align:left;gap:8px;width:100%;border-color:transparent}.station[aria-pressed=true]{border-color:#5aa684;background:#1a3028}.station strong{font-size:14px}.station .state{color:#b0c5c6}.dot{width:7px;height:7px;border-radius:999px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.details{padding:14px 16px 18px;border-top:1px solid var(--line);min-height:133px}.details p{margin-top:8px;color:var(--dim)}.gridline{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.gridline small{font:12px var(--mono);color:var(--mint)}
+.timeline{margin-top:14px}.timeline .caption{flex-wrap:wrap}.actions{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}.progress{height:3px;background:#1c2a30}.progress div{height:100%;background:var(--mint);width:0}
+.events{margin:0;padding:12px 18px 15px 34px;min-height:61px;color:var(--dim);font-size:13px}.events time{color:var(--mint);font-family:var(--mono)}
+footer{margin-top:17px;color:var(--dim);font:12px var(--mono)}
+@media(max-width:840px){.layout{grid-template-columns:1fr}canvas{height:clamp(300px,62vw,450px)}}
+@media(max-width:470px){header{flex-wrap:wrap}canvas{height:320px}.caption,.controls{padding-inline:10px}.controls span{flex-basis:100%}}
+</style>
+</head>
+<body><main>
+<header><div><div class="eyebrow">Laboratório / visualização multiagente</div><h1>ATLAS 3D</h1><p class="dek">Segue o trabalho de uma equipa fictícia, da pesquisa ao vídeo final.</p></div><div class="badge">Simulação local</div></header>
+<div class="layout">
+<article aria-labelledby="world-name"><div class="caption"><h2 id="world-name">Estúdio Aurora</h2><span class="muted">04 ESTAÇÕES</span></div>
+<div class="world"><canvas id="world" tabindex="0" aria-label="Cena tridimensional do Estúdio Aurora. Setas esquerda e direita rodam a vista, mais e menos ajustam o zoom, teclas 1 a 4 selecionam estações. A lista Estações também permite selecioná-las.">Usa a lista Estações abaixo para explorar a simulação.</canvas><div class="reticle" aria-hidden="true">AURORA / MAPA DE OPERAÇÕES</div></div>
+<div class="controls"><span class="muted">Arrasta para rodar · 1–4 para selecionar</span><button type="button" id="left" aria-label="Rodar à esquerda">↶</button><button type="button" id="right" aria-label="Rodar à direita">↷</button><button type="button" id="minus" aria-label="Afastar">−</button><button type="button" id="plus" aria-label="Aproximar">+</button><button type="button" id="camera" aria-label="Repor vista da câmara">Vista inicial</button></div>
+</article>
+<aside aria-labelledby="stations-name"><div class="panel-head"><h2 id="stations-name">Estações</h2><p class="muted">Seleciona uma para inspecionar.</p></div><div id="stations" class="station-list"></div><div class="details" id="details" aria-live="polite"></div></aside>
+</div>
+<section class="timeline" aria-labelledby="scenario"><div class="caption"><div><h2 id="scenario">Missão 01 · Postal de Aurora</h2><p id="phase" class="muted" role="status">Pronto para iniciar</p></div><div class="actions"><button type="button" class="primary" id="play">Iniciar</button><button type="button" id="step">Avançar etapa</button><button type="button" id="reset">Repor simulação</button></div></div>
+<div class="progress" aria-hidden="true"><div id="bar"></div></div><ol class="events" id="events" aria-label="Histórico de eventos"><li>Nenhum evento ainda.</li></ol></section>
+<footer>Dados fictícios · Sem contas, APIs ou agentes reais · Renderizador Canvas 3D em perspetiva</footer>
+</main><script>
+'use strict';
+const stations=[
+ {name:'Lume',role:'Pesquisa',task:'Organizar notas fictícias sobre o Estúdio Aurora.',result:'Ficha de referência pronta',hue:'#7ef4c1',x:-2.3,z:-2.1},
+ {name:'Íris',role:'Design',task:'Definir três enquadramentos para um postal animado.',result:'Storyboard de três planos',hue:'#a59aff',x:2.3,z:-2.1},
+ {name:'Nexo',role:'Montagem',task:'Montar uma linha temporal com os três planos.',result:'Sequência de 90 fotogramas',hue:'#79c8ff',x:-2.3,z:2.1},
+ {name:'Vésper',role:'Revisão',task:'Rever a legibilidade e a duração do postal.',result:'Checklist final concluída',hue:'#ffc980',x:2.3,z:2.1}
+];
+const sequence=[
+ [0,'running','Lume começou a organizar as referências.'],
+ [0,'completed','Notas enviadas para Íris.'],
+ [1,'running','Íris começou a desenhar o storyboard.'],
+ [1,'completed','Storyboard entregue a Nexo.'],
+ [2,'running','Nexo começou a montagem dos três planos.'],
+ [2,'completed','Sequência enviada para Vésper.'],
+ [3,'running','Vésper está a rever a sequência.'],
+ [3,'completed','Postal revisto. Missão concluída.']
+];
+const statusLabel={queued:'Na fila',running:'A trabalhar',completed:'Concluído'};
+const $=id=>document.getElementById(id);
+const canvas=$('world'), ctx=canvas.getContext('2d');
+const view={yaw:-0.68,zoom:1};
+let width=0,height=0,selected=0,phase=0,timer=null,drag=null,faces=[];
+const states=stations.map(()=> 'queued');
+const events=[];
+const buttons=stations.map((s,i)=>{
+ const b=document.createElement('button');b.type='button';b.className='station';b.style.setProperty('--accent',s.hue);
+ const dot=document.createElement('span');dot.className='dot';dot.setAttribute('aria-hidden','true');
+ const title=document.createElement('strong');title.textContent=s.name+' · '+s.role;
+ const state=document.createElement('span');state.className='state';
+ b.append(dot,title,state);b.addEventListener('click',()=>select(i));$('stations').append(b);
+ return [b,state];
+});
+function select(i){selected=i;update();
+}
+function update(){
+ buttons.forEach(([b,tag],i)=>{b.setAttribute('aria-pressed',String(i===selected));tag.textContent=statusLabel[states[i]];});
+ const s=stations[selected], d=$('details'), light=document.createElement('small');
+ const head=document.createElement('h2'), task=document.createElement('p'), meta=document.createElement('div');
+ head.textContent=s.name+' / '+s.role;task.textContent=s.task;meta.className='gridline';
+ light.textContent=states[selected]==='completed'?s.result:statusLabel[states[selected]];
+ meta.append(light);d.replaceChildren(head,task,meta);
+ $('play').textContent=timer!==null?'Pausar':phase===0?'Iniciar':'Retomar';
+ $('play').disabled=phase===sequence.length;
+ $('step').disabled=phase===sequence.length;
+ $('phase').textContent=phase===0?'Pronto para iniciar':phase===sequence.length?'Missão concluída':('Etapa '+phase+' de '+sequence.length+(timer===null?' · em pausa':' · a decorrer'));
+ $('bar').style.width=(100*phase/sequence.length)+'%';
+ $('events').replaceChildren(...(events.length?events.slice(-4).map(([n,msg])=>{
+  const li=document.createElement('li'), time=document.createElement('time');
+  time.textContent=String(n).padStart(2,'0');li.append(time,'  '+msg);return li;
+ }):[Object.assign(document.createElement('li'),{textContent:'Nenhum evento ainda.'})]));
+ paint();
+}
+function stop(){if(timer!==null){clearInterval(timer);timer=null;}}
+function next(){
+ if(phase<sequence.length){
+  const [i,s,msg]=sequence[phase];states[i]=s;phase+=1;events.push([phase,msg]);
+ }
+ if(phase===sequence.length)stop();
+ update();
+}
+$('play').addEventListener('click',()=>{if(timer!==null){stop();update();return;}
+ if(phase===sequence.length)return;
+ timer=setInterval(next,1600);next();
+});
+$('step').addEventListener('click',()=>{stop();next();});
+$('reset').addEventListener('click',()=>{stop();phase=0;selected=0;events.length=0;states.fill('queued');update();});
+function camera(rotate,zoom){
+ view.yaw+=rotate;view.zoom=Math.max(.65,Math.min(1.7,view.zoom+zoom));paint();
+}
+$('left').onclick=()=>camera(-.24,0);$('right').onclick=()=>camera(.24,0);
+$('minus').onclick=()=>camera(0,-.15);$('plus').onclick=()=>camera(0,.15);
+$('camera').onclick=()=>{Object.assign(view,{yaw:-.68,zoom:1});paint();};
+canvas.addEventListener('keydown',e=>{
+ const k=e.key;if(/^[1-4]$/.test(k))select(Number(k)-1);
+ else if(k==='ArrowLeft')camera(-.16,0);else if(k==='ArrowRight')camera(.16,0);
+ else if(k==='+'||k==='=')camera(0,.15);else if(k==='-')camera(0,-.15);
+ else return;e.preventDefault();
+});
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={id:e.pointerId,x:e.clientX,travel:0};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const delta=e.clientX-drag.x;drag.x=e.clientX;drag.travel+=Math.abs(delta);if(delta)camera(delta*.009,0);});
+canvas.addEventListener('pointercancel',()=>{drag=null;});
+canvas.addEventListener('pointerup',e=>{
+ if(drag?.id!==e.pointerId)return;
+ const wasClick=drag.travel<5;drag=null;if(!wasClick)return;
+ const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ for(let j=faces.length-1;j>=0;j-=1){
+  const f=faces[j];if(f.pick!==null&&contains(f.p,x,y)){select(f.pick);break;}
+ }
+});
+function contains(poly,x,y){let hit=false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const a=poly[i],b=poly[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)hit=!hit;
+ }return hit;
+}
+function project([x,y,z]){
+ const c=Math.cos(view.yaw),s=Math.sin(view.yaw);
+ const u=x*c-z*s,v=x*s+z*c;
+ const depth=v*.78-y*.625, altitude=v*.625+y*.78;
+ const ratio=10.6/(10.6-depth), scale=Math.min(width/12.3,height/8.4)*view.zoom*ratio;
+ return {x:width*.5+u*scale,y:height*.55-altitude*scale,d:depth};
+}
+function add(vertices,fill,stroke,pick=null){
+ const p=vertices.map(project);faces.push({p,fill,stroke,pick,d:p.reduce((sum,t)=>sum+t.d,0)/p.length});
+}
+function tile(x,z,w,h,y,fill,stroke,pick=null){add([[x-w/2,y,z-h/2],[x+w/2,y,z-h/2],[x+w/2,y,z+h/2],[x-w/2,y,z+h/2]],fill,stroke,pick);}
+function box(x,z,w,d,y,h,colors,pick=null){
+ const a=x-w/2,b=x+w/2,k=z-d/2,l=z+d/2,t=y+h;
+ add([[a,y,k],[b,y,k],[b,t,k],[a,t,k]],colors[1],'#111c22',pick);
+ add([[a,y,l],[b,y,l],[b,t,l],[a,t,l]],colors[1],'#111c22',pick);
+ add([[a,y,k],[a,y,l],[a,t,l],[a,t,k]],colors[2],'#111c22',pick);
+ add([[b,y,k],[b,y,l],[b,t,l],[b,t,k]],colors[2],'#111c22',pick);
+ tile(x,z,w,d,t,colors[0],'#111c22',pick);
+}
+function plot(points,color){
+ ctx.beginPath();points.forEach((v,i)=>{const a=project(v);if(i)ctx.lineTo(a.x,a.y);else ctx.moveTo(a.x,a.y);});
+ ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke();
+}
+function paint(){
+ if(!ctx||!width||!height)return;
+ ctx.clearRect(0,0,width,height);faces=[];
+ // Infinite-looking backdrop grid, then actual model geometry at different heights.
+ for(let i=-9;i<=9;i++){
+  plot([[-9,-.45,i],[9,-.45,i]],'#23343a');plot([[i,-.45,-9],[i,-.45,9]],'#23343a');
+ }
+ box(0,0,9.3,8.6,-.36,.3,['#24343b','#151f27','#213038']);
+ tile(0,0,8.95,8.25,-.059,'#15242c','#41555c');
+ for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++) if(Math.abs(j)<4)tile(i,j,.98,.98,-.056,'#192830','#273a41');
+ stations.forEach((s,i)=>{
+   const {x,z,hue}=s, active=states[i]==='running',done=states[i]==='completed';
+   box(x,z,3.8,3.22,-.052,.22,[i===selected?'#2d4d45':'#293a43','#1b2b31','#22373b'],i);
+   tile(x,z,3.63,3.05,.17,null,i===selected?hue:'#54737c',i);
+   box(x,z,2.4,.95,.18,.58,['#647e82','#2b3c49','#435d63'],i);
+   box(x,z-.22,1.1,.10,.76,.55,[hue,'#172a32','#415761'],i);
+   box(x-1.42,z+.38,.34,.34,.18,.9,[active?hue:done?'#dceac9':'#8ba0a2','#304855','#48606a'],i);
+   box(x+.7,z+.11,.47,.25,.76,.05,['#d2d7cd','#516365','#8ba1a0'],i);
+   box(x+.65,z+1,.63,.54,.18,.36,['#86999a','#26383d','#5f7578'],i);
+ });
+ // Draw base first; depth-sort room geometry afterwards.
+ const base=faces.filter(f=>f.pick===null), geometry=faces.filter(f=>f.pick!==null);
+ faces=base.concat(geometry.sort((a,b)=>a.d-b.d));
+ for(const f of faces){
+  ctx.beginPath();f.p.forEach((p,i)=>{if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.closePath();
+  if(f.fill){ctx.fillStyle=f.fill;ctx.fill();}if(f.stroke){ctx.strokeStyle=f.stroke;ctx.lineWidth=1;ctx.stroke();}
+ }
+ // Labels are displayed above the rooms and mirrored by DOM buttons.
+ stations.map((s,i)=>[s,i,project([s.x,1.6,s.z])]).sort((a,b)=>a[2].d-b[2].d).forEach(([s,i,p])=>{
+  const title=String(i+1).padStart(2,'0')+' '+s.name.toUpperCase();
+  ctx.font='600 11px ui-monospace, Consolas, monospace';const w=ctx.measureText(title).width+14;
+  ctx.fillStyle='#0a1519';ctx.fillRect(p.x-w/2,p.y-21,w,18);ctx.strokeStyle=i===selected?s.hue:'#526773';ctx.strokeRect(p.x-w/2,p.y-21,w,18);
+  ctx.fillStyle=i===selected?s.hue:'#e1eded';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(title,p.x,p.y-12);
+ });
+}
+function resize(){
+ const box=canvas.getBoundingClientRect(),pixel=Math.min(window.devicePixelRatio||1,2);
+ width=box.width;height=box.height;canvas.width=Math.round(width*pixel);canvas.height=Math.round(height*pixel);
+ if(ctx)ctx.setTransform(pixel,0,0,pixel,0,0);paint();
+}
+if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
+update();resize();
+</script></body></html>
