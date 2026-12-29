@@ -57,3 +57,32 @@ test('keeps controls usable on a narrow viewport and supports play / pause', asy
   await expect(page.locator('#phase')).toContainText('em pausa');
   await expect(page.getByRole('button', { name: 'Retomar' })).toBeEnabled();
 });
+
+test('mission history expands to all eight events and resets to the compact view', async ({ page }) => {
+  await page.goto(demo);
+  const items = page.locator('#events li');
+  const toggle = page.locator('#history-toggle');
+  const next = page.getByRole('button', { name: 'Avançar etapa' });
+  await expect(toggle).toBeHidden();
+  for (let i = 0; i < 8; i++) await next.click();
+  await expect(items).toHaveCount(4);
+  await expect(page.locator('#events')).toHaveAttribute('start', '5');
+  await expect(items.first()).toContainText('Nexo começou');
+  await expect(toggle).toHaveAccessibleName('Ver histórico completo (8 eventos)');
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toBeFocused();
+  await expect(items).toHaveCount(8);
+  await expect(items.first()).toContainText('Lume começou');
+  await expect(items.last()).toContainText('Missão concluída');
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(items).toHaveCount(4);
+  await page.getByRole('button', { name: 'Repor simulação' }).click();
+  await expect(toggle).toBeHidden();
+  await expect(items.first()).toContainText('Nenhum evento ainda.');
+  for (let i = 0; i < 5; i++) await next.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(items).toHaveCount(4);
+});
