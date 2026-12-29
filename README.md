@@ -6,7 +6,7 @@
 
 1. Download `ATLAS-3D-Demo.html` from the [release](../../releases/latest) or extract the source ZIP and open the HTML file directly in a modern browser. GitHub's file viewer shows the source instead of running the demo.
 2. Select Lume, Íris, Nexo, or Vésper on the map or in the **Estações** list.
-3. Click **Iniciar** for the eight-step workflow or use **Avançar etapa** to inspect states at your own pace. **Repor simulação** restores the starting state.
+3. Click **Iniciar** for the eight-step workflow or use **Avançar etapa** to inspect states at your own pace. **Repor simulação** restores the starting state. Once there are five events, use **Ver histórico completo** to review earlier steps without restarting.
 
 Drag horizontally to rotate. The camera toolbar works with touch and keyboard. When the canvas has focus, use Left/Right for rotation, Plus/Minus for zoom, and 1–4 to select a station. All station information and scenario actions are also available as normal HTML controls.
 
